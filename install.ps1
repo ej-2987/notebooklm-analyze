@@ -37,8 +37,27 @@ Invoke-WebRequest "$baseUrl/notebooklm-analyze.md" -OutFile "$commandsDir\notebo
 Invoke-WebRequest "$baseUrl/scripts/notebooklm_analyze.py" -OutFile "$scriptsDir\notebooklm_analyze.py"
 Write-Host "      OK" -ForegroundColor Green
 
-# 4. Google 로그인
-Write-Host "[4/4] Google 계정 로그인..." -ForegroundColor Yellow
+# 4. 저장 경로 설정
+Write-Host "[4/5] 분석 결과 저장 폴더 설정..." -ForegroundColor Yellow
+$defaultSaveDir = "$env:USERPROFILE\notebooklm"
+Write-Host "      기본 경로: $defaultSaveDir" -ForegroundColor Gray
+Write-Host "      다른 경로를 원하면 입력하고 엔터, 기본값 사용은 그냥 엔터:" -ForegroundColor White
+$inputDir = Read-Host "      저장 경로"
+if ([string]::IsNullOrWhiteSpace($inputDir)) {
+    $saveDir = $defaultSaveDir
+} else {
+    $saveDir = $inputDir.Trim()
+}
+# notebooklm_analyze.py 의 SAVE_DIR 교체
+$pyFile = "$scriptsDir\notebooklm_analyze.py"
+$pyContent = Get-Content $pyFile -Raw -Encoding UTF8
+$pyContent = $pyContent -replace 'SAVE_DIR\s*=\s*r?"[^"]*"', "SAVE_DIR = r`"$saveDir`""
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($pyFile, $pyContent, $utf8NoBom)
+Write-Host "      저장 경로 설정 완료: $saveDir" -ForegroundColor Green
+
+# 5. Google 로그인
+Write-Host "[5/5] Google 계정 로그인..." -ForegroundColor Yellow
 Write-Host "      브라우저가 열리면 NotebookLM에서 사용하는 Google 계정으로 로그인해주세요." -ForegroundColor White
 python -m notebooklm login
 
