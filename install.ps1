@@ -23,7 +23,7 @@ try {
 
 # 2. notebooklm 패키지 설치
 Write-Host "[2/4] notebooklm 패키지 설치 중..." -ForegroundColor Yellow
-pip install notebooklm -q
+python -m pip install notebooklm -q
 Write-Host "      OK" -ForegroundColor Green
 
 # 3. 파일 복사
